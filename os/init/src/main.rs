@@ -1,3 +1,5 @@
+mod network;
+
 use std::process::{Command, Stdio};
 use std::{thread, time::Duration};
 use nix::mount::{mount, MsFlags};
@@ -30,34 +32,32 @@ fn mkdir(path: &str) {
     fs::create_dir_all(path).unwrap();
 }
 
-fn main() {
-    println!("init: starting ramjet");
 
-    // --- mount filesystems ---
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
     mkdir("/proc");
-    mount(Some("proc"), "/proc", Some("proc"), MsFlags::empty(), None::<&str>).unwrap();
-
     mkdir("/sys");
-    mount(Some("sysfs"), "/sys", Some("sysfs"), MsFlags::empty(), None::<&str>).unwrap();
-
     mkdir("/dev");
-    mount(Some("devtmpfs"), "/dev", Some("devtmpfs"), MsFlags::empty(), None::<&str>).unwrap();
-
     mkdir("/run");
-    mount(Some("tmpfs"), "/run", Some("tmpfs"), MsFlags::empty(), None::<&str>).unwrap();
-
     mkdir("/tmp");
-    mount(Some("tmpfs"), "/tmp", Some("tmpfs"), MsFlags::empty(), None::<&str>).unwrap();
+    mount(Some("proc"), "/proc", Some("proc"), MsFlags::empty(), None::<&str>)?;
+    mount(Some("sysfs"), "/sys", Some("sysfs"), MsFlags::MS_REC, None::<&str>)?;
+    mount(Some("devtmpfs"), "/dev", Some("devtmpfs"), MsFlags::MS_REC, None::<&str>)?;
+    mount(Some("tmpfs"), "/run", Some("tmpfs"), MsFlags::empty(), None::<&str>)?;
+    mount(Some("tmpfs"), "/tmp", Some("tmpfs"), MsFlags::empty(), None::<&str>)?;
 
     // cgroups v2
-    mkdir("/sys/fs/cgroup");
-    mount(Some("none"), "/sys/fs/cgroup", Some("cgroup2"), MsFlags::empty(), None::<&str>).unwrap();
+    //mkdir("/sys/fs/cgroup");
+    //mount(Some("none"), "/sys/fs/cgroup", Some("cgroup2"), MsFlags::empty(), None::<&str>)?;
+
+    network::netty().await?;
 
     // --- reap zombies ---
     loop {
         match waitpid(Pid::from_raw(-1), Some(WaitPidFlag::empty())) {
             Ok(_) => {}
-            Err(e) => eprintln!("wait error: {}", e),
+            Err(_) => {}
+            //Err(e) => eprintln!("wait error: {}", e),
         }
     }
 }
