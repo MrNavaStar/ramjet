@@ -32,28 +32,27 @@ config () {
     echo "    Minimal config: $DEFCONFIG_FILE"
 }
 
-build () {
-    if [[ -f "$CONFIG_FILE" ]]; then 
-        echo "[*] Using full config: $CONFIG_PATH" 
-        make O="$BUILD_DIR/kernel" KCONFIG_CONFIG="$CONFIG_FILE" olddefconfig 
-    else 
-        echo "[!] No config found, generate tinyconfig first" 
-        exit 1 
+build() {
+    if [[ ! -f "$CONFIG_FILE" ]]; then
+        echo "[!] No config found."
+        exit 1
     fi
 
-    echo "[*] Building kernel..." 
-    make O="$BUILD_DIR/kernel" -j "$(nproc)" KCONFIG_CONFIG="$CONFIG_FILE" all
+    echo "[*] Applying config..."
+    make O="$BUILD_DIR/kernel" KCONFIG_CONFIG="$CONFIG_FILE" olddefconfig
+
+    echo "[*] Building kernel..."
+    make O="$BUILD_DIR/kernel" KCONFIG_CONFIG="$CONFIG_FILE" -j"$(nproc)" all
+
+    echo "[✓] Build complete."
 }
 
-action="$1"
-case "$action" in
-    config)
-        config
-        ;;
-    build)
-        build
-        ;;
+# --- Main ---
+case "${1:-}" in
+    config) config ;;
+    build)  build ;;
     *)
+        echo "Usage: $0 {config|build}"
         exit 1
         ;;
 esac
