@@ -5,7 +5,7 @@ CONFIG_FILE="$CONFIG_DIR/kernel/$CONFIG_NAME.config"
 DEFCONFIG_FILE="$CONFIG_DIR/kernel/$CONFIG_NAME.defconfig"
 
 mkdir -p "$BUILD_DIR/kernel" "$CONFIG_DIR/kernel"
-cd "$KERNEL_DIR"
+cd "$REPO_ROOT/os/kernel"
 
 config () {
     # --- load existing config if present ---
