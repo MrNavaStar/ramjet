@@ -15,6 +15,9 @@ case "$action" in
     build)
         $REPO_ROOT/scripts/kernel.sh build
         ;;
+    run)
+        qemu-system-x86_64 -kernel $BUILD_DIR/kernel/arch/x86/boot/bzImage
+        ;;
     *)
         echo "Unknown action: $action. Use 'config-kernel' or 'build'."
         exit 1
