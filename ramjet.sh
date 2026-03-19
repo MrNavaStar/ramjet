@@ -13,7 +13,7 @@ case "$action" in
         $REPO_ROOT/scripts/kernel.sh config
         ;;
     build)
-        echo "Building target"
+        $REPO_ROOT/scripts/kernel.sh build
         ;;
     *)
         echo "Unknown action: $action. Use 'config-kernel' or 'build'."
