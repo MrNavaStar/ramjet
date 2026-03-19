@@ -3,3 +3,9 @@
     url = https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux-stable.git
     branch = linux-6.19.y
     shallow = true
+
+[submodule "os/bin/crun"]
+    path = os/bin/crun
+    url = https://github.com/containers/crun.git
+    branch = main
+    shallow = true
