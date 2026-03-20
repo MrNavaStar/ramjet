@@ -43,6 +43,7 @@ build() {
 
     echo "[*] Building kernel..."
     make O="$BUILD_DIR/kernel" KCONFIG_CONFIG="$CONFIG_FILE" -j"$(nproc)" all
+    strip --strip-debug "$BUILD_DIR/kernel/arch/x86/boot/bzImage"
 
     echo "[✓] Build complete."
 }
